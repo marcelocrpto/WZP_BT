@@ -68,8 +68,8 @@ client.on("message_create", async (msg) => {
 
   const textoMensaje = msg.body.trim().toLowerCase();
 
-  // Comandos válidos reconocidos por el bot
-  const comandosValidos = [".precio", ".logout", ".bancos", ".binance", ".bybit"];
+// Comandos válidos reconocidos por el bot
+  const comandosValidos = [".precio", ".logout", ".bancos", ".binance", ".bybit", ".chelo"];
 
   const esComando = comandosValidos.some((cmd) => textoMensaje.startsWith(cmd));
   if (!esComando) return;
@@ -119,7 +119,7 @@ client.on("message_create", async (msg) => {
 
       if (!apiUrl) {
         console.error(
-          "[ERROR] La URL de la API no está configurada en el archivo .env"
+          "[ERROR] La URL de la API não está configurada en el archivo .env"
         );
         await msg.reply("⚠️ Error de configuración en el servidor.");
         return;
@@ -210,11 +210,16 @@ Recuerda usar el comando .precio para obtener la cotización actual en segundos,
         hour12: false,
       });
 
+      // Mapeo personalizado para estilizar los nombres que terminan en _USD o _USDT
       const nombresPersonalizados = {
-        BISA: "BISA USDT",
+        BISA_USD: "BISA",
+        BISA_USDT: "BISA USDT",
+        BCP_USD: "BCP",
+        BCP_USDT: "BCP USDT",
       };
 
-      const clavesUsdt = ["BISA", "BCP_USDT"];
+      // Identificadores que pertenecen a la sección USDT
+      const clavesUsdt = ["BISA_USDT", "BCP_USDT"];
       const ANCHO_NOMBRE = 9;
 
       const fuentesUsd = [];
@@ -229,8 +234,10 @@ Recuerda usar el comando .precio para obtener la cotización actual en segundos,
         const ventaStr =
           valVenta !== null ? valVenta.toFixed(2).padStart(6, " ") : "   N/A";
 
+        // Limpiamos los sufijos _USD y _USDT si no están explícitamente en nombresPersonalizados
+        const nombrePorDefecto = entidad.replace(/_USD$\vert{}_USDT$/, "").replace(/_/g, " ");
         const nombreMostrar =
-          nombresPersonalizados[entidad] || entidad.replace(/_/g, " ");
+          nombresPersonalizados[entidad] || nombrePorDefecto;
         const nombreAlineado = nombreMostrar.padEnd(ANCHO_NOMBRE, " ");
 
         const elemento = {
@@ -301,7 +308,7 @@ ${tablaMonospaciada}
 
       if (!data || !data.resultados) {
         console.error('[ERROR] La API Binance no devolvió "resultados":', data);
-        await msg.reply("⚠️ No se pudieron obtener los datos de la API.");
+        await msg.reply("⚠️️ No se pudieron obtener los datos de la API.");
         return;
       }
 
@@ -354,7 +361,6 @@ ${tablaMonospaciada}
       const buyFormatted = formatPrices(buyData, true, "🟢");
       const sellFormatted = formatPrices(sellData, false, "🔴");
 
-      // Modificado para obtener el volumen de los primeros 10 precios
       const volBuy = obtenerVolumenTop10(buyData, true);
       const volSell = obtenerVolumenTop10(sellData, false);
 
@@ -454,7 +460,6 @@ ${sellFormatted}`;
       const buyFormatted = formatPricesBybit(buyData, true, "🟢");
       const sellFormatted = formatPricesBybit(sellData, false, "🔴");
 
-      // Modificado para obtener el volumen de los primeros 10 precios
       const volBuy = obtenerVolumenTop10(buyData, true);
       const volSell = obtenerVolumenTop10(sellData, false);
 
@@ -478,6 +483,15 @@ ${sellFormatted}`;
       } catch (e) {
         console.error("Error al responder mensaje de fallo:", e);
       }
+    }
+  }
+  if (textoMensaje === ".chelo") {
+    console.log(`[LOG] Procesando .chelo para ${nombreChat}`);
+    try {
+      await msg.reply("hola, si te llega este mensaje significa que el servicio esta activo");
+      console.log("[LOG] Respuesta de .chelo enviada con éxito.");
+    } catch (error) {
+      console.error("[ERROR] Error en .chelo:", error.message);
     }
   }
 });
